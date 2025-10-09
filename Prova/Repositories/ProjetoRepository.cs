@@ -1,36 +1,32 @@
 ﻿using System.Collections.Generic;
 using System.Linq;
 using Prova.Models;
-using Prova.Repositories.Interfaces;
+
 
 namespace Prova.Repositories
 {
-    public class ProjetoRepository : IProjetoRepository
+    public class ProjetoRepository
     {
-        private readonly List<Projeto> _projetos = new();
+        private readonly List<Projeto> _projetos;
+
+        public ProjetoRepository(List<Projeto> projetos)
+        {
+            _projetos = projetos;
+        }
 
         public bool Adicionar(Projeto projeto)
         {
-            if (_projetos.Any(p => p.NumeroProjeto == projeto.NumeroProjeto))
-                return false;
-
             _projetos.Add(projeto);
             return true;
         }
 
-        public List<Projeto> ListarTodos() => _projetos;
-
-        public Projeto? BuscarPorNumero(int numero) =>
-            _projetos.FirstOrDefault(p => p.NumeroProjeto == numero);
-    }
-}
-
-namespace Prova.Repositories.Interfaces
-{
-    public interface IProjetoRepository
-    {
-        bool Adicionar(Prova.Models.Projeto projeto);
-        System.Collections.Generic.List<Prova.Models.Projeto> ListarTodos();
-        Prova.Models.Projeto? BuscarPorNumero(int numero);
+        public List<Projeto> ListarTodos()
+        {
+            return _projetos.ToList();
+        }
+        public Projeto? BuscarPorNumero(int numero)
+        {
+           return _projetos.FirstOrDefault(p => p.NumeroProjeto == numero);
+        }    
     }
 }

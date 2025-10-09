@@ -10,13 +10,13 @@ namespace Prova.Controllers
     [ApiController]
     public class ProjetoController : ControllerBase
     {
-        private readonly IProjetoRepository _projetoRepository;
-        private readonly IVisitaRepository _visitaRepository;
+        private readonly IProjeto _projetoService;
+        private readonly IVisita _visitaService;
 
-        public ProjetoController(IProjetoRepository projetoRepository, IVisitaRepository visitaRepository)
+        public ProjetoController(IProjeto projetoService, IVisita visitaService)
         {
-            _projetoRepository = projetoRepository;
-            _visitaRepository = visitaRepository;
+            _projetoService = projetoService;
+            _visitaService = visitaService;
         }
 
         [HttpPost("AdicionarProjeto")]
@@ -24,16 +24,10 @@ namespace Prova.Controllers
         {
             try
             {
-                var context = new ValidationContext(projeto, null, null);
-                var results = new List<ValidationResult>();
+                var novoprojeto = _projetoService.Adicionar(projeto);
 
-                if (!Validator.TryValidateObject(projeto, context, results, true))
-                    return BadRequest(results);
 
-                if (!_projetoRepository.Adicionar(projeto))
-                    return BadRequest($"Já existe projeto com o número {projeto.NumeroProjeto}.");
-
-                return Ok(projeto);
+                return Ok($"Projeto número {novoprojeto.NumeroProjeto} adicionado com sucesso!");
             }
             catch (Exception ex)
             {
@@ -46,7 +40,8 @@ namespace Prova.Controllers
         {
             try
             {
-                var projetos = _projetoRepository.ListarTodos();
+                var projetos = _projetoService.ListarTodos();
+                
                 return Ok(projetos);
             }
             catch (Exception ex)
@@ -60,26 +55,8 @@ namespace Prova.Controllers
         {
             try
             {
-                var context = new ValidationContext(visita, null, null);
-                var results = new List<ValidationResult>();
-
-                if (!Validator.TryValidateObject(visita, context, results, true))
-                    return BadRequest(results);
-
-                var projeto = _projetoRepository.BuscarPorNumero(visita.NumeroProjeto);
-                if (projeto is null)
-                    return BadRequest($"Projeto {visita.NumeroProjeto} não encontrado.");
-
-                var visitaEntity = new Visita
-                {
-                    RAAluno = visita.RAAluno,
-                    DataVisita = visita.DataVisita,
-                    NumeroProjeto = visita.NumeroProjeto,
-                    Nota = visita.Nota
-                };
-
-                _visitaRepository.Adicionar(visitaEntity);
-                return Ok(visita);
+                var novavisita = _visitaService.Adicionar(visita);
+                return Ok(novavisita);
             }
             catch (Exception ex)
             {
@@ -92,10 +69,7 @@ namespace Prova.Controllers
         {
             try
             {
-                var visitas = _visitaRepository.ListarPorProjeto(numeroProjeto);
-                if (visitas.Count == 0)
-                    return NotFound($"Nenhuma visita encontrada para o projeto {numeroProjeto}.");
-
+                var visitas = _visitaService.ListarPorProjeto(numeroProjeto);
                 return Ok(visitas);
             }
             catch (Exception ex)
